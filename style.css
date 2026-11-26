@@ -11157,3 +11157,8 @@ main.videos {
     grid-template-columns: 1fr;
   }
 }
+
+.booking-form input[type="time"] {
+  color-scheme: dark;
+  cursor: pointer;
+}

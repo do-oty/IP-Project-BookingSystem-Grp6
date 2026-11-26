@@ -131,23 +131,9 @@
                         </div>
 
                         <div class="form-group" style="margin-top: 20px;">
-                            <label>Delivery Window</label>
-                            <div class="delivery-window-row" role="group" aria-label="Select Delivery Window">
-                                <button type="button" class="delivery-window-btn" data-time="Morning (8–11 AM)" aria-pressed="false">
-                                    <strong>Morning</strong>
-                                    <small>8:00 – 11:00 AM</small>
-                                </button>
-                                <button type="button" class="delivery-window-btn active" data-time="Afternoon (12–4 PM)" aria-pressed="true">
-                                    <strong>Afternoon</strong>
-                                    <small>12:00 – 4:00 PM</small>
-                                </button>
-                                <button type="button" class="delivery-window-btn" data-time="Evening (5–7 PM)" aria-pressed="false">
-                                    <strong>Evening</strong>
-                                    <small>5:00 – 7:00 PM</small>
-                                </button>
-                            </div>
-                            <input type="hidden" id="delivery-time" value="Afternoon (12–4 PM)" required>
-                            <small class="form-field-hint">Crew arrives 15–30 mins early for setup &amp; soundcheck.</small>
+                            <label for="delivery-time">Delivery Time</label>
+                            <input type="time" id="delivery-time" value="14:00" min="08:00" max="20:00" required>
+                            <small class="form-field-hint">Delivery hours: 8:00 AM – 8:00 PM. Crew arrives 15–30 mins early for setup.</small>
                         </div>
 
                         <div class="wizard-actions-row single-action">

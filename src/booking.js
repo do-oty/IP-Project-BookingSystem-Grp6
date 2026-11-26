@@ -42,14 +42,23 @@ function clearError(inputEl) {
 
 function parseHour24(timeStr) {
   if (!timeStr) return null;
-  const match = timeStr.trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
-  if (!match) return null;
-  let hour = parseInt(match[1], 10);
-  const mins = parseInt(match[2], 10);
-  const period = match[3].toUpperCase();
-  if (period === 'PM' && hour !== 12) hour += 12;
-  if (period === 'AM' && hour === 12) hour = 0;
-  return hour + mins / 60;
+  const trimmed = timeStr.trim();
+  const match12 = trimmed.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+  if (match12) {
+    let hour = parseInt(match12[1], 10);
+    const mins = parseInt(match12[2], 10);
+    const period = match12[3].toUpperCase();
+    if (period === 'PM' && hour !== 12) hour += 12;
+    if (period === 'AM' && hour === 12) hour = 0;
+    return hour + mins / 60;
+  }
+  const match24 = trimmed.match(/^(\d{1,2}):(\d{2})$/);
+  if (match24) {
+    const hour = parseInt(match24[1], 10);
+    const mins = parseInt(match24[2], 10);
+    return hour + mins / 60;
+  }
+  return null;
 }
 
 function formatHour12(hourFloat) {
@@ -61,6 +70,11 @@ function formatHour12(hourFloat) {
   return `${hour12}:${String(mins).padStart(2, '0')} ${period}`;
 }
 
+function formatDeliveryTime(timeStr) {
+  const hourFloat = parseHour24(timeStr);
+  return hourFloat !== null ? formatHour12(hourFloat) : (timeStr || '');
+}
+
 export function updateLiveSummary() {
   const pkgSelect = document.getElementById('package-select');
   const dateInput = document.getElementById('input-date');
@@ -68,7 +82,7 @@ export function updateLiveSummary() {
 
   const selectedPkg = findPackageByLabel(pkgSelect?.value) || PACKAGES.pkg2_12;
   const dateVal = dateInput?.value || '';
-  const timeVal = timeSelect?.value || '';
+  const timeVal = formatDeliveryTime(timeSelect?.value || '');
 
   const recapDateTimeEl = document.getElementById('recap-datetime');
   const recapPkgTitleEl = document.getElementById('recap-pkg-title');
@@ -308,24 +322,6 @@ function initInteractiveFormPickers() {
       activeDuration = Number(btn.dataset.hours);
       updateTierCardPrices(activeDuration);
       applySelection();
-    });
-  });
-
-  const windowBtns = document.querySelectorAll('.delivery-window-btn[data-time]');
-  windowBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const val = btn.dataset.time;
-      windowBtns.forEach((b) => {
-        const isSelected = b === btn;
-        b.classList.toggle('active', isSelected);
-        b.setAttribute('aria-pressed', String(isSelected));
-      });
-      if (timeSelect) {
-        timeSelect.value = val;
-        clearError(timeSelect);
-      }
-      updatePickupHelper();
-      updateLiveSummary();
     });
   });
 
@@ -921,7 +917,7 @@ export async function handleBooking(event) {
     fbName: fbVal,
     phone: phoneVal,
     date: dateVal,
-    deliveryTime: timeSelect.value,
+    deliveryTime: formatDeliveryTime(timeSelect.value),
     packageChosen: pkgSelect.value,
     address: addressVal,
     mapLink: mapLinkVal,
