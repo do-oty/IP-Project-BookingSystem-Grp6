@@ -13,7 +13,7 @@ import {
   sanitizeHttpUrl
 } from './packages.js';
 import { isBlocked, blockDateLocally, syncBlockedDatesFromServer } from './calendar.js';
-import { saveBookingToDB, uploadPaymentProof } from './db.js';
+import { saveBookingToDB, uploadPaymentProof, lookupBookingStatus } from './db.js';
 
 let activePaymentChannel = 'gcash';
 let currentStep = 1;
@@ -1062,6 +1062,110 @@ function initPaymentProofControls() {
   }
 }
 
+function initBookingTracker() {
+  const openBtn = document.getElementById('open-track-booking-btn');
+  const modal = document.getElementById('track-booking-modal');
+  const backdrop = document.getElementById('track-modal-backdrop');
+  const closeBtn = document.getElementById('track-modal-close');
+  const form = document.getElementById('track-booking-form');
+  const idInput = document.getElementById('track-booking-id');
+  const phoneInput = document.getElementById('track-phone-last4');
+  const submitBtn = document.getElementById('track-submit-btn');
+  const resultEl = document.getElementById('track-booking-result');
+
+  if (!openBtn || !modal || !form) return;
+
+  const closeModal = () => {
+    modal.style.display = 'none';
+  };
+
+  openBtn.addEventListener('click', () => {
+    modal.style.display = 'flex';
+    idInput?.focus();
+  });
+  backdrop?.addEventListener('click', closeModal);
+  closeBtn?.addEventListener('click', closeModal);
+
+  phoneInput?.addEventListener('input', () => {
+    phoneInput.value = phoneInput.value.replace(/\D/g, '').slice(0, 4);
+  });
+
+  const STATUS_LABELS = {
+    pending_deposit: { label: 'Pending Verification', cls: 'status-pending' },
+    deposit_verified: { label: 'Deposit Verified', cls: 'status-verified' },
+    confirmed: { label: 'Deposit Verified', cls: 'status-verified' },
+    out_for_delivery: { label: 'Out for Delivery', cls: 'status-transit' },
+    dispatched: { label: 'Out for Delivery', cls: 'status-transit' },
+    completed: { label: 'Completed', cls: 'status-completed' },
+    cancelled: { label: 'Cancelled', cls: 'status-cancelled' }
+  };
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!resultEl) return;
+
+    const bookingId = (idInput?.value || '').trim().toUpperCase();
+    const last4 = (phoneInput?.value || '').replace(/\D/g, '').slice(-4);
+
+    if (!bookingId || last4.length !== 4) {
+      resultEl.style.display = 'block';
+      resultEl.innerHTML = '<div class="track-result-empty">Please enter your Booking ID (e.g. KS-185X1S) and the last 4 digits of your mobile number.</div>';
+      return;
+    }
+
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Checking...';
+    }
+
+    try {
+      const row = await lookupBookingStatus(bookingId, last4);
+      resultEl.style.display = 'block';
+
+      if (!row) {
+        resultEl.innerHTML = '<div class="track-result-empty">No matching booking found. Please double-check your Reference ID and last 4 digits.</div>';
+        return;
+      }
+
+      const normKey = String(row.status || 'pending_deposit').toLowerCase();
+      const meta = STATUS_LABELS[normKey] || STATUS_LABELS.pending_deposit;
+      const pkg = findPackageByLabel(row.package);
+      const totalRate = pkg ? pkg.price : 1299;
+      const depositAmt = Number(row.amount_due) || (pkg ? pkg.deposit : 500) || 500;
+      const balanceAmt = Math.max(0, totalRate - depositAmt);
+      const formattedDate = row.date
+        ? new Date(row.date + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+        : 'TBD';
+
+      resultEl.innerHTML = `
+        <div class="track-result-card">
+          <div class="track-result-top">
+            <strong class="track-result-id">#${escapeHtml(row.id)}</strong>
+            <span class="admin-status-badge ${escapeHtml(meta.cls)}">
+              <span class="status-indicator"></span>
+              <span>${escapeHtml(meta.label)}</span>
+            </span>
+          </div>
+          <div class="track-result-grid">
+            <div><small>Event Schedule</small><strong>${escapeHtml(formattedDate)}${row.delivery_time ? ` • ${escapeHtml(row.delivery_time)}` : ''}</strong></div>
+            <div><small>Package</small><strong>${escapeHtml(pkg ? `${pkg.tier} (${pkg.durationTag})` : (row.package || 'Karaoke Package'))}</strong></div>
+            <div><small>GCash Ref</small><strong>${row.reference_no ? `#${escapeHtml(row.reference_no)}` : '—'}</strong></div>
+            <div><small>Balance on Delivery</small><strong class="peso-inline">${pesoIconSvg(13)}${balanceAmt.toLocaleString()}</strong></div>
+          </div>
+        </div>
+      `;
+    } catch (err) {
+      resultEl.style.display = 'block';
+      resultEl.innerHTML = `<div class="track-result-empty">Unable to check status right now (${escapeHtml(err.message || 'error')}). Please message us on Facebook.</div>`;
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<span>Check Status</span>';
+      }
+    }
+  });
+}
+
 export function initBookingForm() {
   const form = document.getElementById('booking-stepper-form') || document.querySelector('.booking-form');
   if (!form) return;
@@ -1115,6 +1219,7 @@ export function initBookingForm() {
   initInteractiveFormPickers();
   initPaymentFlowControls();
   initPaymentProofControls();
+  initBookingTracker();
   initBreadcrumbsInteraction();
   updatePickupHelper();
   initCopyButtons();

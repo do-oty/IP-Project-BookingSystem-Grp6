@@ -47,6 +47,10 @@
 
         <div class="section-heading anim-reveal" style="margin-bottom: 20px;">
             <h2>Reserve Your <span class="text-gradient">Date.</span></h2>
+            <button type="button" id="open-track-booking-btn" class="btn btn-outline btn-track-trigger">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <span>Track My Booking</span>
+            </button>
         </div>
 
         <!-- FLUID PILL BREADCRUMBS STEPPER BAR -->
@@ -594,6 +598,32 @@
                     </div>
                     <button type="button" class="btn-micro copy-btn" data-copy="09959859549">Copy Number</button>
                 </div>
+            </div>
+        </div>
+
+        <!-- TRACK MY BOOKING MODAL -->
+        <div id="track-booking-modal" class="qr-lightbox-modal" style="display:none">
+            <div class="qr-lightbox-backdrop" id="track-modal-backdrop"></div>
+            <div class="qr-lightbox-dialog track-booking-dialog">
+                <button type="button" class="qr-lightbox-close" id="track-modal-close" aria-label="Close tracker">&times;</button>
+                <div class="track-modal-head">
+                    <h3>Track Your Booking</h3>
+                    <p>Enter your Reference ID and the last 4 digits of your mobile number to check your reservation status.</p>
+                </div>
+                <form id="track-booking-form" class="track-booking-form" novalidate>
+                    <div class="form-group">
+                        <label for="track-booking-id">Booking Reference ID</label>
+                        <input type="text" id="track-booking-id" placeholder="KS-XXXXXX" autocomplete="off" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="track-phone-last4">Last 4 Digits of Mobile Number</label>
+                        <input type="text" id="track-phone-last4" inputmode="numeric" maxlength="4" placeholder="1234" autocomplete="off" required>
+                    </div>
+                    <button type="submit" id="track-submit-btn" class="btn btn-primary btn-shine" style="width:100%;">
+                        <span>Check Status</span>
+                    </button>
+                </form>
+                <div id="track-booking-result" class="track-booking-result" style="display:none;"></div>
             </div>
         </div>
 

@@ -77,11 +77,11 @@ export const PACKAGE_CARDS_DATA = [
 ];
 
 export const EVENT_VIDEOS_DATA = [
-  { type: 'video', src: '/media/event-video-1.mp4', alt: 'Karaoke Event Video 1' },
-  { type: 'video', src: '/media/event-video-2.mp4', alt: 'Karaoke Event Video 2' },
-  { type: 'video', src: '/media/event-video-3.mp4', alt: 'Karaoke Event Video 3' },
-  { type: 'video', src: '/media/event-video-4.mp4', alt: 'Karaoke Event Video 4' },
-  { type: 'video', src: '/media/event-video-5.mp4', alt: 'Karaoke Event Video 5' }
+  { type: 'video', src: '/media/event-video-1.mp4', poster: '/media/event-video-1-poster.jpg', alt: 'Karaoke Event Video 1' },
+  { type: 'video', src: '/media/event-video-2.mp4', poster: '/media/event-video-2-poster.jpg', alt: 'Karaoke Event Video 2' },
+  { type: 'video', src: '/media/event-video-3.mp4', poster: '/media/event-video-3-poster.jpg', alt: 'Karaoke Event Video 3' },
+  { type: 'video', src: '/media/event-video-4.mp4', poster: '/media/event-video-4-poster.jpg', alt: 'Karaoke Event Video 4' },
+  { type: 'video', src: '/media/event-video-5.mp4', poster: '/media/event-video-5-poster.jpg', alt: 'Karaoke Event Video 5' }
 ];
 
 export const EVENT_PHOTOS_DATA = [
@@ -176,7 +176,7 @@ export function createMediaFrameHTML(item, extraClass = '') {
             <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.3"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
             <span>Event Clip</span>
           </div>
-          <video data-src="${item.src}" class="video-thumb-video" muted loop playsinline preload="none"></video>
+          <video data-src="${item.src}" ${item.poster ? `poster="${item.poster}"` : ''} class="video-thumb-video" muted loop playsinline preload="none"></video>
           <button type="button" class="video-sound-btn" aria-label="Toggle sound">
             ${ICON_MUTED}
           </button>

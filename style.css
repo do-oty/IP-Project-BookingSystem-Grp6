@@ -10711,3 +10711,119 @@ summary:focus-visible,
     transform: rotate(360deg);
   }
 }
+
+
+/* ===================================================
+   TRACK MY BOOKING & ADMIN PROOF LIGHTBOX
+   =================================================== */
+.btn-track-trigger {
+  margin-top: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  font-size: 0.85rem;
+}
+
+.track-booking-dialog {
+  max-width: 440px;
+  width: 92%;
+  padding: 24px;
+}
+
+.track-modal-head h3 {
+  margin: 0 0 6px;
+  font-size: 1.2rem;
+  color: #fff;
+}
+
+.track-modal-head p {
+  margin: 0 0 16px;
+  font-size: 0.84rem;
+  color: rgba(255, 255, 255, 0.7);
+  line-height: 1.45;
+}
+
+.track-booking-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.track-booking-result {
+  margin-top: 16px;
+}
+
+.track-result-empty {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  color: #fde68a;
+  font-size: 0.83rem;
+  line-height: 1.45;
+}
+
+.track-result-card {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.track-result-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.track-result-id {
+  font-size: 0.96rem;
+  color: #fff;
+}
+
+.track-result-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.track-result-grid small {
+  display: block;
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.55);
+  margin-bottom: 2px;
+}
+
+.track-result-grid strong {
+  font-size: 0.85rem;
+  color: #fff;
+}
+
+.proof-lightbox-dialog {
+  max-width: 520px;
+  width: 94%;
+}
+
+.proof-lightbox-header {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 18px 10px;
+}
+
+.proof-lightbox-header strong {
+  color: #fff;
+  font-size: 0.98rem;
+}
+
+.proof-lightbox-header span {
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 0.8rem;
+}
+
+.ledger-proof-chip {
+  cursor: pointer;
+}

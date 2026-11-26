@@ -164,3 +164,50 @@ create policy "Allow public read payment-proofs"
   on storage.objects for select
   to anon, authenticated
   using (bucket_id = 'payment-proofs');
+
+
+drop policy if exists "Allow authenticated delete payment-proofs" on storage.objects;
+create policy "Allow authenticated delete payment-proofs"
+  on storage.objects for delete
+  to authenticated
+  using (bucket_id = 'payment-proofs');
+
+-- 6. Public Booking Status Lookup RPC (requires Booking ID + last 4 digits of phone; exposes no PII)
+create or replace function public.lookup_booking_status(
+  p_booking_id text,
+  p_phone_last4 text
+)
+returns table (
+  id text,
+  date text,
+  delivery_time text,
+  package text,
+  status text,
+  reference_no text,
+  amount_due numeric,
+  created_at timestamptz
+)
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  return query
+  select
+    b.id,
+    b.date,
+    b.delivery_time,
+    b.package,
+    b.status,
+    b.reference_no,
+    b.amount_due,
+    b.created_at
+  from public.bookings b
+  where upper(trim(b.id)) = upper(trim(p_booking_id))
+    and right(regexp_replace(coalesce(b.phone, ''), '[^0-9]', '', 'g'), 4) = regexp_replace(coalesce(p_phone_last4, ''), '[^0-9]', '', 'g')
+  limit 1;
+end;
+$$;
+
+revoke all on function public.lookup_booking_status(text, text) from public;
+grant execute on function public.lookup_booking_status(text, text) to anon, authenticated;

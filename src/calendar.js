@@ -22,8 +22,10 @@ import {
   isSupabaseConfigured,
   adminSignIn,
   adminSignOut,
-  getAdminSession
+  getAdminSession,
+  subscribeToBookingChanges
 } from './db.js';
+import { exportBookingsCsv as runExportBookingsCsv } from './admin-export.js';
 import { findPackageByLabel, pesoIconSvg, escapeHtml, sanitizeHttpUrl } from './packages.js';
 
 let isAdmin = false;
@@ -223,37 +225,7 @@ export function clearAllSavedBookings() {
 }
 
 export async function exportBookingsCsv() {
-  const bookings = await getSavedBookings();
-  if (bookings.length === 0) {
-    alert('No bookings to export.');
-    return;
-  }
-
-  const headers = ['ID', 'Status', 'Date', 'Time', 'Customer', 'Phone', 'Package', 'Amount', 'Payment', 'RefNo', 'Address', 'MapLink', 'Created'];
-  const rows = bookings.map((b) => [
-    b.id || '',
-    b.status || 'confirmed',
-    b.date || '',
-    b.deliveryTime || b.delivery_time || '',
-    `"${(b.name || '').replace(/"/g, '""')}"`,
-    b.phone || '',
-    `"${(b.packageChosen || b.package || '').replace(/"/g, '""')}"`,
-    b.amountDue || b.amount_due || '',
-    `"${(b.paymentChannel || b.payment_channel || '')} - ${(b.paymentTypeLabel || b.payment_type || '')}"`,
-    b.referenceNo || b.reference_no || '',
-    `"${(b.address || '').replace(/"/g, '""')}"`,
-    b.mapLink || b.map_link || '',
-    b.createdAt || b.created_at || ''
-  ]);
-
-  const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map((e) => e.join(','))].join('\n');
-  const encodedUri = encodeURI(csvContent);
-  const link = document.createElement('a');
-  link.setAttribute('href', encodedUri);
-  link.setAttribute('download', `ksound-bookings-${new Date().toISOString().slice(0, 10)}.csv`);
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
+  return runExportBookingsCsv(getSavedBookings);
 }
 
 export const BOOKING_STATUSES = {
@@ -986,10 +958,10 @@ function renderFilteredBookingsList() {
               ${refNo ? `<span class="ledger-ref-pill">Ref: ${escapeHtml(refNo)}</span>` : ''}
               ${
                 safeProofUrl
-                  ? `<a href="${escapeHtml(safeProofUrl)}" target="_blank" rel="noopener noreferrer" class="ledger-proof-chip" title="Open full GCash screenshot">
+                  ? `<button type="button" class="ledger-proof-chip" data-action="view-proof" data-proof-url="${escapeHtml(safeProofUrl)}" data-booking-id="${safeId}" data-booking-date="${safeDate}" data-booking-status="${escapeHtml(b.normStatus)}" data-ref-no="${escapeHtml(refNo)}" data-customer-name="${escapeHtml(b.name || 'Customer')}" title="Inspect GCash screenshot">
                        <img src="${escapeHtml(safeProofUrl)}" alt="Proof #${safeId}" loading="lazy">
                        <span>Proof ↗</span>
-                     </a>`
+                     </button>`
                   : ''
               }
             </div>
@@ -1025,6 +997,15 @@ function renderFilteredBookingsList() {
         updateBookingStatus(id, btn.dataset.nextStatus, dateStr);
       } else if (action === 'delete') {
         deleteSavedBooking(id, dateStr);
+      } else if (action === 'view-proof') {
+        openProofLightbox({
+          url: btn.dataset.proofUrl,
+          id,
+          dateStr,
+          status: btn.dataset.bookingStatus,
+          refNo: btn.dataset.refNo,
+          customerName: btn.dataset.customerName
+        });
       }
     });
     container.addEventListener('change', (e) => {
@@ -1033,6 +1014,49 @@ function renderFilteredBookingsList() {
       updateBookingStatus(sel.dataset.bookingId, sel.value, sel.dataset.bookingDate);
     });
   }
+}
+
+let activeProofContext = null;
+
+function openProofLightbox({ url, id, dateStr, status, refNo, customerName }) {
+  const modal = document.getElementById('proof-lightbox-modal');
+  const img = document.getElementById('proof-lightbox-img');
+  const titleEl = document.getElementById('proof-lightbox-title');
+  const metaEl = document.getElementById('proof-lightbox-meta');
+  const origLink = document.getElementById('proof-lightbox-original');
+  const verifyBtn = document.getElementById('proof-lightbox-verify-btn');
+  if (!modal || !img || !url) return;
+
+  activeProofContext = { id, dateStr };
+  img.src = url;
+  if (origLink) origLink.href = url;
+  if (titleEl) titleEl.textContent = `${customerName || 'Customer'} • #${id || ''}`;
+  if (metaEl) metaEl.textContent = [dateStr, refNo ? `Ref: ${refNo}` : ''].filter(Boolean).join(' • ');
+  if (verifyBtn) {
+    verifyBtn.style.display = status === 'pending_deposit' ? 'inline-flex' : 'none';
+  }
+  modal.style.display = 'flex';
+}
+
+function initProofLightboxModal() {
+  const modal = document.getElementById('proof-lightbox-modal');
+  const backdrop = document.getElementById('proof-lightbox-backdrop');
+  const closeBtn = document.getElementById('proof-lightbox-close');
+  const verifyBtn = document.getElementById('proof-lightbox-verify-btn');
+  if (!modal) return;
+
+  const close = () => {
+    modal.style.display = 'none';
+    activeProofContext = null;
+  };
+  backdrop?.addEventListener('click', close);
+  closeBtn?.addEventListener('click', close);
+  verifyBtn?.addEventListener('click', async () => {
+    if (!activeProofContext) return;
+    const { id, dateStr } = activeProofContext;
+    close();
+    await updateBookingStatus(id, 'deposit_verified', dateStr);
+  });
 }
 
 export async function updateBookingStatus(id, newStatus, dateStr) {
@@ -1224,6 +1248,18 @@ export function initCalendar() {
   const now = new Date();
   renderCalendar(now.getFullYear(), now.getMonth());
   syncBlockedDatesFromServer();
+  initProofLightboxModal();
+
+  let realtimeTimer = null;
+  subscribeToBookingChanges(() => {
+    clearTimeout(realtimeTimer);
+    realtimeTimer = setTimeout(() => {
+      syncBlockedDatesFromServer();
+      if (isAdmin) {
+        renderAdminLedger();
+      }
+    }, 400);
+  });
 
   const dateInput = document.getElementById('input-date');
   if (dateInput) {

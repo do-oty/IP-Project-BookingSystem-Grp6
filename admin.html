@@ -390,6 +390,27 @@
 
         </div>
     </div>
+
+    <!-- ADMIN IN-PAGE PAYMENT PROOF LIGHTBOX MODAL -->
+    <div id="proof-lightbox-modal" class="qr-lightbox-modal" style="display:none">
+        <div class="qr-lightbox-backdrop" id="proof-lightbox-backdrop"></div>
+        <div class="qr-lightbox-dialog proof-lightbox-dialog">
+            <button type="button" class="qr-lightbox-close" id="proof-lightbox-close" aria-label="Close proof preview">&times;</button>
+            <div class="proof-lightbox-header">
+                <strong id="proof-lightbox-title">GCash Payment Proof</strong>
+                <span id="proof-lightbox-meta"></span>
+            </div>
+            <div class="qr-lightbox-media">
+                <img id="proof-lightbox-img" src="" alt="Payment Proof Screenshot" class="qr-lightbox-full-img">
+            </div>
+            <div class="qr-lightbox-footer">
+                <a id="proof-lightbox-original" href="#" target="_blank" rel="noopener noreferrer" class="btn-micro">Open Original ↗</a>
+                <button type="button" id="proof-lightbox-verify-btn" class="btn-admin-advance btn-step-deposit_verified" style="display:none;">
+                    <span>Verify ₱500 Deposit</span>
+                </button>
+            </div>
+        </div>
+    </div>
 </main>
 
     <!-- ================= FOOTER (SAME AS INDEX) ================= -->

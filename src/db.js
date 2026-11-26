@@ -211,10 +211,28 @@ export async function reactivateBookingInDB(id, dateStr) {
   await updateBookingStatusInDB(id, 'deposit_verified', dateStr);
 }
 
-// 5. Delete booking record permanently from Supabase
+// 5. Delete booking record permanently from Supabase (and remove its Storage proof image)
 export async function deleteBookingFromDB(id, dateStr) {
   const supabase = getSupabase();
   if (!supabase) return;
+
+  // Fetch proof_url before deleting so we can clean up Supabase Storage
+  try {
+    const { data: row } = await supabase
+      .from('bookings')
+      .select('proof_url')
+      .eq('id', id)
+      .maybeSingle();
+
+    if (row?.proof_url && row.proof_url.includes('/payment-proofs/')) {
+      const storagePath = decodeURIComponent(row.proof_url.split('/payment-proofs/')[1].split('?')[0]);
+      if (storagePath) {
+        await supabase.storage.from('payment-proofs').remove([storagePath]).catch(() => {});
+      }
+    }
+  } catch {
+    // Non-fatal storage cleanup error
+  }
 
   const { error } = await supabase
     .from('bookings')
@@ -237,6 +255,39 @@ export async function deleteBookingFromDB(id, dateStr) {
       await syncBlockedDateToDB(dateStr, false);
     }
   }
+}
+
+// 5.5 Public Booking Status Lookup (Booking ID + last 4 digits of mobile number)
+export async function lookupBookingStatus(bookingId, phoneLast4) {
+  const supabase = getSupabase();
+  if (!supabase) throw new Error('Database connection unavailable.');
+
+  const { data, error } = await supabase.rpc('lookup_booking_status', {
+    p_booking_id: String(bookingId || '').trim().toUpperCase(),
+    p_phone_last4: String(phoneLast4 || '').replace(/\D/g, '').slice(-4)
+  });
+
+  if (error) {
+    throw error;
+  }
+
+  return Array.isArray(data) && data.length > 0 ? data[0] : null;
+}
+
+// 5.6 Realtime subscription for bookings & blocked_dates
+export function subscribeToBookingChanges(onChange) {
+  const supabase = getSupabase();
+  if (!supabase || typeof onChange !== 'function') return null;
+
+  const channel = supabase
+    .channel('ksound-live-sync')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'bookings' }, () => onChange('bookings'))
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'blocked_dates' }, () => onChange('blocked_dates'))
+    .subscribe();
+
+  return () => {
+    supabase.removeChannel(channel);
+  };
 }
 
 // 6. Fetch live blocked dates strictly from Supabase
