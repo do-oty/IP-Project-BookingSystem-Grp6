@@ -70,6 +70,14 @@ function formatHour12(hourFloat) {
   return `${hour12}:${String(mins).padStart(2, '0')} ${period}`;
 }
 
+const MIN_DELIVERY_HOUR = 8; // 8:00 AM
+const MAX_DELIVERY_HOUR = 20; // 8:00 PM
+
+function isWithinDeliveryHours(timeStr) {
+  const hourFloat = parseHour24(timeStr);
+  return hourFloat !== null && hourFloat >= MIN_DELIVERY_HOUR && hourFloat <= MAX_DELIVERY_HOUR;
+}
+
 function formatDeliveryTime(timeStr) {
   const hourFloat = parseHour24(timeStr);
   return hourFloat !== null ? formatHour12(hourFloat) : (timeStr || '');
@@ -676,6 +684,9 @@ export function validateStep(stepIndex) {
     if (!timeSelect || !timeSelect.value) {
       showError(chipsGrid || timeSelect, 'Select a delivery time.');
       valid = false;
+    } else if (!isWithinDeliveryHours(timeSelect.value)) {
+      showError(timeSelect, 'Delivery time must be between 8:00 AM and 8:00 PM.');
+      valid = false;
     }
 
     return valid;
@@ -1199,14 +1210,18 @@ export function initBookingForm() {
 
   if (timeSelect) {
     timeSelect.addEventListener('change', () => {
-      clearError(timeSelect);
+      if (timeSelect.value && !isWithinDeliveryHours(timeSelect.value)) {
+        showError(timeSelect, 'Delivery time must be between 8:00 AM and 8:00 PM.');
+      } else {
+        clearError(timeSelect);
+      }
       updatePickupHelper();
       updateLiveSummary();
     });
   }
 
   const watchedInputs = document.querySelectorAll(
-    '#input-name, #input-phone, #input-fb, #input-date, #delivery-time, #input-address, #package-select'
+    '#input-name, #input-phone, #input-fb, #input-date, #input-address, #package-select'
   );
   watchedInputs.forEach((input) => {
     input.addEventListener('input', () => {
