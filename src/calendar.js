@@ -635,7 +635,6 @@ function updateAdminAnalytics(bookings) {
   }));
 
   const todayStr = new Date().toLocaleDateString('en-CA');
-  const currentBookings = normalized.filter((b) => !b.date || b.date >= todayStr);
 
   const counts = {
     all: normalized.length,
@@ -646,17 +645,7 @@ function updateAdminAnalytics(bookings) {
     cancelled: normalized.filter((b) => b.normStatus === 'cancelled').length
   };
 
-  // Badge counts on filter pills only count current/upcoming bookings (exclude old past dates)
-  const currentCounts = {
-    all: currentBookings.length,
-    pending_deposit: currentBookings.filter((b) => b.normStatus === 'pending_deposit').length,
-    deposit_verified: currentBookings.filter((b) => b.normStatus === 'deposit_verified').length,
-    out_for_delivery: currentBookings.filter((b) => b.normStatus === 'out_for_delivery').length,
-    completed: counts.completed,
-    cancelled: counts.cancelled
-  };
-
-  // Update filter pill counts
+  // Update filter pill counts to match the bookings shown when each pill is selected
   const countAll = document.getElementById('count-all');
   const countPending = document.getElementById('count-pending');
   const countVerified = document.getElementById('count-verified');
@@ -664,12 +653,12 @@ function updateAdminAnalytics(bookings) {
   const countCompleted = document.getElementById('count-completed');
   const countCancelled = document.getElementById('count-cancelled');
 
-  if (countAll) countAll.textContent = currentCounts.all;
-  if (countPending) countPending.textContent = currentCounts.pending_deposit;
-  if (countVerified) countVerified.textContent = currentCounts.deposit_verified;
-  if (countTransit) countTransit.textContent = currentCounts.out_for_delivery;
-  if (countCompleted) countCompleted.textContent = currentCounts.completed;
-  if (countCancelled) countCancelled.textContent = currentCounts.cancelled;
+  if (countAll) countAll.textContent = counts.all;
+  if (countPending) countPending.textContent = counts.pending_deposit;
+  if (countVerified) countVerified.textContent = counts.deposit_verified;
+  if (countTransit) countTransit.textContent = counts.out_for_delivery;
+  if (countCompleted) countCompleted.textContent = counts.completed;
+  if (countCancelled) countCancelled.textContent = counts.cancelled;
 
   const activeBookings = normalized.filter((b) => b.normStatus !== 'cancelled');
   const upcoming = activeBookings
@@ -723,8 +712,8 @@ function updateAdminAnalytics(bookings) {
 
   const navCountAll = document.getElementById('nav-count-all');
   if (navCountAll) {
-    navCountAll.textContent = currentCounts.pending_deposit;
-    navCountAll.style.display = currentCounts.pending_deposit > 0 ? 'inline-flex' : 'none';
+    navCountAll.textContent = counts.pending_deposit;
+    navCountAll.style.display = counts.pending_deposit > 0 ? 'inline-flex' : 'none';
   }
 
   const upcomingContainer = document.getElementById('overview-upcoming-container');
@@ -927,6 +916,7 @@ function renderFilteredBookingsList() {
           <div class="ledger-col-main">
             <div class="ledger-row-head">
               <span class="ledger-customer-name">${escapeHtml(b.name || 'Customer')}</span>
+              <span class="ledger-ref-code">#${safeId || 'REF'}</span>
               ${isNewBooking ? '<span class="admin-badge-new-booking">NEW</span>' : ''}
             </div>
             <div class="ledger-meta-line">
