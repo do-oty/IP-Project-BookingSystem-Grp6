@@ -11096,3 +11096,9 @@ main.videos {
     grid-template-columns: 1fr;
   }
 }
+
+.booking-form select option,
+.booking-form select optgroup {
+  background: #14161f;
+  color: #ffffff;
+}

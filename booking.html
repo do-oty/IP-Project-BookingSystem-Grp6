@@ -131,45 +131,29 @@
                         </div>
 
                         <div class="form-group" style="margin-top: 20px;">
-                            <div class="time-picker-head">
-                                <label for="delivery-time-slider">Preferred Delivery &amp; Setup Time</label>
-                                <span class="time-picker-hint">Crew arrives 15–30 mins early for setup &amp; soundcheck. Timer starts after setup.</span>
-                            </div>
-
-                            <div class="time-slider-card">
-                                <div class="time-slider-top">
-                                    <strong id="time-slider-readout" class="time-slider-readout">2:00 PM</strong>
-                                    <span id="time-period-pill" class="time-period-pill">Afternoon</span>
-                                </div>
-
-                                <input
-                                    type="range"
-                                    id="delivery-time-slider"
-                                    class="time-range-slider"
-                                    min="8"
-                                    max="19"
-                                    step="0.5"
-                                    value="14"
-                                    aria-label="Select Delivery Time"
-                                >
-
-                                <div class="time-slider-scale" aria-hidden="true">
-                                    <span>8 AM</span>
-                                    <span>12 PM</span>
-                                    <span>4 PM</span>
-                                    <span>7 PM</span>
-                                </div>
-
-                                <div class="time-preset-row" role="group" aria-label="Quick time presets">
-                                    <button type="button" class="time-preset-btn" data-slider-val="9">Morning &bull; 9:00 AM</button>
-                                    <button type="button" class="time-preset-btn active" data-slider-val="14">Afternoon &bull; 2:00 PM</button>
-                                    <button type="button" class="time-preset-btn" data-slider-val="18">Evening &bull; 6:00 PM</button>
-                                </div>
-                            </div>
-
-                            <div id="delivery-time-preview" class="delivery-time-preview" style="display:none;"></div>
-
-                            <input type="hidden" id="delivery-time" value="2:00 PM" required>
+                            <label for="delivery-time">Delivery Time</label>
+                            <select id="delivery-time" required>
+                                <option value="">Select delivery time</option>
+                                <optgroup label="Morning">
+                                    <option value="8:00 AM">8:00 AM</option>
+                                    <option value="9:00 AM">9:00 AM</option>
+                                    <option value="10:00 AM">10:00 AM</option>
+                                    <option value="11:00 AM">11:00 AM</option>
+                                </optgroup>
+                                <optgroup label="Afternoon">
+                                    <option value="12:00 PM">12:00 PM</option>
+                                    <option value="1:00 PM">1:00 PM</option>
+                                    <option value="2:00 PM" selected>2:00 PM</option>
+                                    <option value="3:00 PM">3:00 PM</option>
+                                    <option value="4:00 PM">4:00 PM</option>
+                                </optgroup>
+                                <optgroup label="Evening">
+                                    <option value="5:00 PM">5:00 PM</option>
+                                    <option value="6:00 PM">6:00 PM</option>
+                                    <option value="7:00 PM">7:00 PM</option>
+                                </optgroup>
+                            </select>
+                            <small class="form-field-hint">Crew arrives 15–30 mins early for setup &amp; soundcheck.</small>
                         </div>
 
                         <div class="wizard-actions-row single-action">

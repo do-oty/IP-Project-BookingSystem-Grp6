@@ -311,112 +311,23 @@ function initInteractiveFormPickers() {
     });
   });
 
-  const timeSlider = document.getElementById('delivery-time-slider');
-  const sliderReadout = document.getElementById('time-slider-readout');
-  const periodPill = document.getElementById('time-period-pill');
-  const presetBtns = document.querySelectorAll('.time-preset-btn[data-slider-val]');
-
-  const syncTimeSliderUI = (val) => {
-    const numVal = Math.min(19, Math.max(8, Number(val) || 14));
-    const formatted = formatHour12(numVal);
-    if (timeSlider) {
-      timeSlider.value = String(numVal);
-      const pct = ((numVal - 8) / (19 - 8)) * 100;
-      timeSlider.style.setProperty('--slider-pct', `${pct.toFixed(1)}%`);
-    }
-    if (sliderReadout) sliderReadout.textContent = formatted;
-    if (periodPill) {
-      periodPill.textContent = numVal < 12 ? 'Morning' : numVal < 17 ? 'Afternoon' : 'Evening';
-    }
-    presetBtns.forEach((btn) => {
-      btn.classList.toggle('active', Number(btn.dataset.sliderVal) === numVal);
-    });
-    if (timeSelect && timeSelect.value !== formatted) {
-      timeSelect.value = formatted;
-    }
-  };
-
-  if (timeSlider) {
-    const initialHour = timeSelect?.value ? parseHour24(timeSelect.value) : 14;
-    syncTimeSliderUI(initialHour ?? 14);
-
-    const onSliderChange = () => {
-      syncTimeSliderUI(timeSlider.value);
-      updatePickupHelper();
-      updateLiveSummary();
-    };
-    timeSlider.addEventListener('input', onSliderChange);
-    timeSlider.addEventListener('change', onSliderChange);
-  }
-
-  presetBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      syncTimeSliderUI(btn.dataset.sliderVal);
-      updatePickupHelper();
-      updateLiveSummary();
-    });
-  });
-
-  timeChips.forEach((chip) => {
-    chip.addEventListener('click', () => {
-      const selectedTime = chip.dataset.time;
-      if (timeSelect) {
-        timeSelect.value = selectedTime;
-        timeSelect.dispatchEvent(new Event('change', { bubbles: true }));
-      }
-      syncVisualWidgetsFromInputs();
-      updatePickupHelper();
-      updateLiveSummary();
-    });
-  });
-
   syncVisualWidgetsFromInputs();
   updateLiveSummary();
-}
-
-function formatSetupArrival(hourFloat) {
-  return formatHour12(hourFloat - 0.5);
 }
 
 function updatePickupHelper() {
   const pkgSelect = document.getElementById('package-select');
   const timeSelect = document.getElementById('delivery-time');
   const helperEl = document.getElementById('pickup-helper');
-  const previewEl = document.getElementById('delivery-time-preview');
 
   syncVisualWidgetsFromInputs();
   updateLiveSummary();
 
-  const startHour = timeSelect ? parseHour24(timeSelect.value) : null;
-
-  if (previewEl) {
-    if (startHour === null) {
-      previewEl.style.display = 'none';
-    } else {
-      const arrivalStr = formatSetupArrival(startHour);
-      const end12 = startHour + 12;
-      const end22 = startHour + 22;
-      const end12Str = `${formatHour12(end12 % 24)}${end12 >= 24 ? ' (next day)' : ''}`;
-      const end22Str = `${formatHour12(end22 % 24)}${end22 >= 24 ? ' (next day)' : ''}`;
-
-      previewEl.style.display = 'flex';
-      previewEl.innerHTML = `
-        <div class="delivery-preview-col">
-          <small>Setup Arrival</small>
-          <strong>${arrivalStr} &ndash; ${escapeHtml(timeSelect.value)}</strong>
-        </div>
-        <div class="delivery-preview-divider"></div>
-        <div class="delivery-preview-col">
-          <small>Est. Pickup Window</small>
-          <strong>12h: ${end12Str} &bull; 22h: ${end22Str}</strong>
-        </div>
-      `;
-    }
-  }
-
   if (!pkgSelect || !timeSelect || !helperEl) return;
 
   const pkg = findPackageByLabel(pkgSelect.value);
+  const startHour = parseHour24(timeSelect.value);
+
   if (!pkg || startHour === null) {
     helperEl.style.display = 'none';
     return;
@@ -1274,9 +1185,8 @@ export function initBookingForm() {
 
   if (timeSelect) {
     timeSelect.addEventListener('change', () => {
-      const chipsGrid = document.querySelector('.time-chips-grid');
-      if (chipsGrid) clearError(chipsGrid);
       clearError(timeSelect);
+      updatePickupHelper();
       updateLiveSummary();
     });
   }
