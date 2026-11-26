@@ -160,17 +160,23 @@ export function createPackageCardHTML(pkg) {
 
 export function createMediaFrameHTML(item, extraClass = '') {
   const cls = `video-card media-frame-only spotlight-card ${extraClass}`.trim();
+  const skeletonHTML = `
+    <div class="media-skeleton-loader" aria-hidden="true">
+      <div class="media-skeleton-spinner"></div>
+    </div>
+  `;
 
-  // 1. On-Site Event Video (MP4) with Audio Toggle
+  // 1. On-Site Event Video (MP4) with Audio Toggle & Lazy Skeleton Loader
   if (item.type === 'video') {
     return `
       <article class="${cls} media-card-video">
-        <div class="video-thumb">
+        <div class="video-thumb is-loading">
+          ${skeletonHTML}
           <div class="media-type-pill media-pill-clip">
             <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.3"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
             <span>Event Clip</span>
           </div>
-          <video src="${item.src}" class="video-thumb-video" autoplay muted loop playsinline preload="metadata"></video>
+          <video data-src="${item.src}" class="video-thumb-video" muted loop playsinline preload="none"></video>
           <button type="button" class="video-sound-btn" aria-label="Toggle sound">
             ${ICON_MUTED}
           </button>
@@ -183,12 +189,13 @@ export function createMediaFrameHTML(item, extraClass = '') {
   if (item.type === 'reel' && item.href) {
     return `
       <a href="${item.href}" target="_blank" rel="noopener noreferrer" class="${cls} media-card-fb-reel" title="Watch on Facebook">
-        <div class="video-thumb">
+        <div class="video-thumb is-loading">
+          ${skeletonHTML}
           <div class="media-type-pill media-pill-fb">
             ${ICON_FB}
             <span>Facebook Reel &nearr;</span>
           </div>
-          <img src="${item.src}" alt="${item.alt}" class="video-thumb-cover">
+          <img src="${item.src}" alt="${item.alt}" class="video-thumb-cover" loading="lazy" decoding="async">
           <div class="fb-play-overlay" aria-hidden="true">
             <div class="fb-play-btn">
               <svg viewBox="0 0 24 24" width="20" height="20" fill="#ffffff"><path d="M8 5v14l11-7z"/></svg>
@@ -203,12 +210,13 @@ export function createMediaFrameHTML(item, extraClass = '') {
   // 3. Physical Party Setup Photo
   return `
     <article class="${cls} media-card-photo">
-      <div class="video-thumb">
+      <div class="video-thumb is-loading">
+        ${skeletonHTML}
         <div class="media-type-pill media-pill-photo">
           <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
           <span>Real Setup</span>
         </div>
-        <img src="${item.src}" alt="${item.alt}" class="video-thumb-cover">
+        <img src="${item.src}" alt="${item.alt}" class="video-thumb-cover" loading="lazy" decoding="async">
       </div>
     </article>
   `;

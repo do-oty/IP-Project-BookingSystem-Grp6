@@ -10637,3 +10637,77 @@ summary:focus-visible,
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.04em;
 }
+
+
+/* ===================================================
+   EVENT HIGHLIGHTS SKELETON SHIMMER & SMOOTH LOADERS
+   =================================================== */
+.video-thumb {
+  position: relative;
+  overflow: hidden;
+  background: rgba(18, 20, 28, 0.92);
+}
+
+.media-skeleton-loader {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(
+    110deg,
+    rgba(255, 255, 255, 0.04) 25%,
+    rgba(255, 255, 255, 0.11) 37%,
+    rgba(255, 255, 255, 0.04) 63%
+  );
+  background-size: 220% 100%;
+  animation: mediaSkeletonShimmer 1.35s ease-in-out infinite;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+  pointer-events: none;
+}
+
+.media-skeleton-spinner {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(255, 255, 255, 0.16);
+  border-top-color: var(--orange, #ff6b00);
+  animation: mediaSpin 0.8s linear infinite;
+}
+
+.video-thumb.is-loading .video-thumb-video,
+.video-thumb.is-loading .video-thumb-cover {
+  opacity: 0;
+}
+
+.video-thumb .video-thumb-video,
+.video-thumb .video-thumb-cover {
+  transition: opacity 0.35s ease;
+}
+
+.video-thumb.is-loaded .video-thumb-video,
+.video-thumb.is-loaded .video-thumb-cover {
+  opacity: 1;
+}
+
+.video-thumb.is-loaded .media-skeleton-loader,
+.video-thumb.is-error .media-skeleton-loader {
+  opacity: 0;
+  visibility: hidden;
+}
+
+@keyframes mediaSkeletonShimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+@keyframes mediaSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}

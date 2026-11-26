@@ -76,7 +76,7 @@ function initCardSpotlightsAndReveals() {
 }
 
 function initAutoPlayVideosAndMarquees() {
-  // Clone marquee items so cloned videos also get auto-play & sound controls
+  // Clone marquee items so cloned videos also get lazy loading & sound controls
   document.querySelectorAll('.auto-marquee-track').forEach((track) => {
     if (track.dataset.cloned === 'true') return;
     track.dataset.cloned = 'true';
@@ -88,23 +88,114 @@ function initAutoPlayVideosAndMarquees() {
     });
   });
 
-  // Ensure every <video> auto-plays muted & loops seamlessly on mobile & desktop
+  // 1. Wire skeleton loaders & retry for all event highlight photos / reel covers
+  document.querySelectorAll('.video-thumb img.video-thumb-cover').forEach((img) => {
+    const thumb = img.closest('.video-thumb');
+    if (!thumb) return;
+
+    const markLoaded = () => {
+      thumb.classList.remove('is-loading');
+      thumb.classList.add('is-loaded');
+    };
+
+    if (img.complete && img.naturalWidth > 0) {
+      markLoaded();
+    } else {
+      img.addEventListener('load', markLoaded, { once: true });
+      img.addEventListener('error', () => {
+        if (!img.dataset.retried) {
+          img.dataset.retried = '1';
+          const baseSrc = img.getAttribute('src') || '';
+          if (baseSrc) {
+            img.src = baseSrc + (baseSrc.includes('?') ? '&' : '?') + 'retry=1';
+            return;
+          }
+        }
+        thumb.classList.remove('is-loading');
+        thumb.classList.add('is-error');
+      });
+    }
+  });
+
+  // 2. Lazy-load & auto-play <video> only when near viewport to avoid saturating bandwidth
   const allVideos = Array.from(document.querySelectorAll('video'));
+
+  const ensureVideoLoaded = (vid) => {
+    if (!vid.getAttribute('src') && vid.dataset.src) {
+      vid.src = vid.dataset.src;
+      vid.load();
+    }
+  };
+
+  const videoObserver = 'IntersectionObserver' in window
+    ? new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            const vid = entry.target;
+            if (entry.isIntersecting) {
+              ensureVideoLoaded(vid);
+              vid.play().catch(() => {});
+            } else if (!vid.paused) {
+              vid.pause();
+            }
+          });
+        },
+        { rootMargin: '260px 260px' }
+      )
+    : null;
+
   allVideos.forEach((vid) => {
     vid.muted = true;
     vid.loop = true;
     vid.playsInline = true;
     vid.setAttribute('playsinline', '');
-    vid.play().catch(() => {});
 
     const container = vid.closest('.video-thumb, .bento-video-showcase');
     const soundBtn = container ? container.querySelector('.video-sound-btn') : null;
+
+    const markVideoReady = () => {
+      if (container) {
+        container.classList.remove('is-loading');
+        container.classList.add('is-loaded');
+      }
+    };
+
+    if (vid.readyState >= 2) {
+      markVideoReady();
+    } else {
+      vid.addEventListener('loadeddata', markVideoReady, { once: true });
+      vid.addEventListener('canplay', markVideoReady, { once: true });
+      vid.addEventListener('playing', markVideoReady, { once: true });
+    }
+
+    vid.addEventListener('error', () => {
+      if (!vid.dataset.retried && (vid.dataset.src || vid.getAttribute('src'))) {
+        vid.dataset.retried = '1';
+        const src = vid.dataset.src || vid.getAttribute('src');
+        setTimeout(() => {
+          vid.src = src + (src.includes('?') ? '&' : '?') + 'retry=1';
+          vid.load();
+          vid.play().catch(() => {});
+        }, 800);
+      } else if (container) {
+        container.classList.remove('is-loading');
+        container.classList.add('is-error');
+      }
+    });
+
+    if (videoObserver) {
+      videoObserver.observe(vid);
+    } else {
+      ensureVideoLoaded(vid);
+      vid.play().catch(() => {});
+    }
 
     if (!container) return;
 
     const toggleSound = (e) => {
       e.preventDefault();
       e.stopPropagation();
+      ensureVideoLoaded(vid);
       const willUnmute = vid.muted;
       // Mute all other videos first
       allVideos.forEach((other) => {
