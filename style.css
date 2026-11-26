@@ -11204,3 +11204,64 @@ main.videos {
   color: #fff;
   border-radius: 4px;
 }
+
+
+/* ===================================================
+   CLEAN BESPOKE DELIVERY TIME SELECT
+   =================================================== */
+.clean-time-select-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.clean-time-icon,
+.clean-time-chevron {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.clean-time-icon {
+  left: 14px;
+  color: var(--orange, #ff6b00);
+}
+
+.clean-time-chevron {
+  right: 14px;
+}
+
+.booking-form select.clean-time-select {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 42px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.booking-form select.clean-time-select:hover {
+  border-color: rgba(255, 107, 0, 0.45);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.booking-form select.clean-time-select:focus {
+  border-color: var(--orange, #ff6b00);
+  box-shadow: 0 0 0 3px rgba(255, 107, 0, 0.18);
+}
+
+.booking-form select.clean-time-select option {
+  background: #14161f;
+  color: #fff;
+}
