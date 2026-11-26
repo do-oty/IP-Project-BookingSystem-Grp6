@@ -11102,3 +11102,58 @@ main.videos {
   background: #14161f;
   color: #ffffff;
 }
+
+
+/* ===================================================
+   3-OPTION DELIVERY WINDOW PICKER
+   =================================================== */
+.delivery-window-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.delivery-window-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 12px 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(255, 255, 255, 0.85);
+  cursor: pointer;
+  transition: border-color 0.18s, background 0.18s, transform 0.15s;
+}
+
+.delivery-window-btn strong {
+  font-size: 0.9rem;
+  color: #fff;
+}
+
+.delivery-window-btn small {
+  font-size: 0.74rem;
+  color: rgba(255, 255, 255, 0.58);
+}
+
+.delivery-window-btn:hover {
+  border-color: rgba(255, 107, 0, 0.45);
+  background: rgba(255, 107, 0, 0.06);
+}
+
+.delivery-window-btn.active {
+  border-color: var(--orange, #ff6b00);
+  background: rgba(255, 107, 0, 0.14);
+}
+
+.delivery-window-btn.active small {
+  color: #fdba74;
+}
+
+@media (max-width: 520px) {
+  .delivery-window-row {
+    grid-template-columns: 1fr;
+  }
+}

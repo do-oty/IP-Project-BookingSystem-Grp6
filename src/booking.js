@@ -311,6 +311,24 @@ function initInteractiveFormPickers() {
     });
   });
 
+  const windowBtns = document.querySelectorAll('.delivery-window-btn[data-time]');
+  windowBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const val = btn.dataset.time;
+      windowBtns.forEach((b) => {
+        const isSelected = b === btn;
+        b.classList.toggle('active', isSelected);
+        b.setAttribute('aria-pressed', String(isSelected));
+      });
+      if (timeSelect) {
+        timeSelect.value = val;
+        clearError(timeSelect);
+      }
+      updatePickupHelper();
+      updateLiveSummary();
+    });
+  });
+
   syncVisualWidgetsFromInputs();
   updateLiveSummary();
 }
