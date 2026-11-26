@@ -10827,3 +10827,49 @@ summary:focus-visible,
 .ledger-proof-chip {
   cursor: pointer;
 }
+
+
+/* ===================================================
+   QA POLISH: SINGLE-ROW STEPPER, TRACKER INPUTS & FAB CLEARANCE
+   =================================================== */
+.booking-breadcrumbs {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.booking-breadcrumbs::-webkit-scrollbar {
+  display: none;
+}
+
+@media (max-width: 1100px) {
+  .booking-breadcrumbs .crumb-pill {
+    padding: 7px 11px;
+    font-size: 0.78rem;
+    flex-shrink: 0;
+  }
+  .booking-breadcrumbs .crumb-connector {
+    min-width: 14px;
+    flex-shrink: 0;
+  }
+}
+
+#track-booking-form input[type="text"] {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+  padding: 11px 14px;
+  color: #fff;
+  font-size: 0.94rem;
+}
+
+#track-booking-form input[type="text"]::placeholder {
+  color: rgba(255, 255, 255, 0.45);
+}
+
+main.packages,
+main.videos {
+  padding-bottom: 96px;
+}

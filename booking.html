@@ -602,12 +602,12 @@
         </div>
 
         <!-- TRACK MY BOOKING MODAL -->
-        <div id="track-booking-modal" class="qr-lightbox-modal" style="display:none">
+        <div id="track-booking-modal" class="qr-lightbox-modal" role="dialog" aria-modal="true" aria-labelledby="track-modal-title" style="display:none">
             <div class="qr-lightbox-backdrop" id="track-modal-backdrop"></div>
             <div class="qr-lightbox-dialog track-booking-dialog">
                 <button type="button" class="qr-lightbox-close" id="track-modal-close" aria-label="Close tracker">&times;</button>
                 <div class="track-modal-head">
-                    <h3>Track Your Booking</h3>
+                    <h3 id="track-modal-title">Track Your Booking</h3>
                     <p>Enter your Reference ID and the last 4 digits of your mobile number to check your reservation status.</p>
                 </div>
                 <form id="track-booking-form" class="track-booking-form" novalidate>
