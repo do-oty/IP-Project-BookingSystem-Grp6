@@ -11160,5 +11160,47 @@ main.videos {
 
 .booking-form input[type="time"] {
   color-scheme: dark;
+  min-height: 48px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
   cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.booking-form input[type="time"]:hover {
+  border-color: rgba(255, 107, 0, 0.45);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.booking-form input[type="time"]:focus {
+  border-color: var(--orange, #ff6b00);
+  box-shadow: 0 0 0 3px rgba(255, 107, 0, 0.18);
+}
+
+.booking-form input[type="time"]::-webkit-calendar-picker-indicator {
+  padding: 4px;
+  opacity: 0.78;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: opacity 0.18s ease, background 0.18s ease;
+}
+
+.booking-form input[type="time"]::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+  background: rgba(255, 107, 0, 0.16);
+}
+
+.booking-form input[type="time"]::-webkit-datetime-edit-hour-field:focus,
+.booking-form input[type="time"]::-webkit-datetime-edit-minute-field:focus,
+.booking-form input[type="time"]::-webkit-datetime-edit-ampm-field:focus {
+  background: rgba(255, 107, 0, 0.28);
+  color: #fff;
+  border-radius: 4px;
 }
