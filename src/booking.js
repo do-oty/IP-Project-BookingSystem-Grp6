@@ -45,17 +45,20 @@ function parseHour24(timeStr) {
   const match = timeStr.trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
   if (!match) return null;
   let hour = parseInt(match[1], 10);
+  const mins = parseInt(match[2], 10);
   const period = match[3].toUpperCase();
   if (period === 'PM' && hour !== 12) hour += 12;
   if (period === 'AM' && hour === 12) hour = 0;
-  return hour;
+  return hour + mins / 60;
 }
 
-function formatHour12(hour24) {
-  const normalized = ((hour24 % 24) + 24) % 24;
-  const period = normalized >= 12 ? 'PM' : 'AM';
-  const hour12 = normalized % 12 === 0 ? 12 : normalized % 12;
-  return `${hour12}:00 ${period}`;
+function formatHour12(hourFloat) {
+  const totalMins = Math.round((((hourFloat % 24) + 24) % 24) * 60) % (24 * 60);
+  const hour24 = Math.floor(totalMins / 60);
+  const mins = totalMins % 60;
+  const period = hour24 >= 12 ? 'PM' : 'AM';
+  const hour12 = hour24 % 12 === 0 ? 12 : hour24 % 12;
+  return `${hour12}:${String(mins).padStart(2, '0')} ${period}`;
 }
 
 export function updateLiveSummary() {
@@ -308,6 +311,52 @@ function initInteractiveFormPickers() {
     });
   });
 
+  const timeSlider = document.getElementById('delivery-time-slider');
+  const sliderReadout = document.getElementById('time-slider-readout');
+  const periodPill = document.getElementById('time-period-pill');
+  const presetBtns = document.querySelectorAll('.time-preset-btn[data-slider-val]');
+
+  const syncTimeSliderUI = (val) => {
+    const numVal = Math.min(19, Math.max(8, Number(val) || 14));
+    const formatted = formatHour12(numVal);
+    if (timeSlider) {
+      timeSlider.value = String(numVal);
+      const pct = ((numVal - 8) / (19 - 8)) * 100;
+      timeSlider.style.setProperty('--slider-pct', `${pct.toFixed(1)}%`);
+    }
+    if (sliderReadout) sliderReadout.textContent = formatted;
+    if (periodPill) {
+      periodPill.textContent = numVal < 12 ? 'Morning' : numVal < 17 ? 'Afternoon' : 'Evening';
+    }
+    presetBtns.forEach((btn) => {
+      btn.classList.toggle('active', Number(btn.dataset.sliderVal) === numVal);
+    });
+    if (timeSelect && timeSelect.value !== formatted) {
+      timeSelect.value = formatted;
+    }
+  };
+
+  if (timeSlider) {
+    const initialHour = timeSelect?.value ? parseHour24(timeSelect.value) : 14;
+    syncTimeSliderUI(initialHour ?? 14);
+
+    const onSliderChange = () => {
+      syncTimeSliderUI(timeSlider.value);
+      updatePickupHelper();
+      updateLiveSummary();
+    };
+    timeSlider.addEventListener('input', onSliderChange);
+    timeSlider.addEventListener('change', onSliderChange);
+  }
+
+  presetBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      syncTimeSliderUI(btn.dataset.sliderVal);
+      updatePickupHelper();
+      updateLiveSummary();
+    });
+  });
+
   timeChips.forEach((chip) => {
     chip.addEventListener('click', () => {
       const selectedTime = chip.dataset.time;
@@ -325,11 +374,8 @@ function initInteractiveFormPickers() {
   updateLiveSummary();
 }
 
-function formatSetupArrival(hour24) {
-  const prevHour = (hour24 - 1 + 24) % 24;
-  const period = prevHour >= 12 ? 'PM' : 'AM';
-  const h12 = prevHour % 12 || 12;
-  return `${h12}:30 ${period}`;
+function formatSetupArrival(hourFloat) {
+  return formatHour12(hourFloat - 0.5);
 }
 
 function updatePickupHelper() {

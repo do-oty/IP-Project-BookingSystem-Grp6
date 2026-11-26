@@ -132,59 +132,44 @@
 
                         <div class="form-group" style="margin-top: 20px;">
                             <div class="time-picker-head">
-                                <label for="delivery-time">Preferred Delivery &amp; Setup Time</label>
+                                <label for="delivery-time-slider">Preferred Delivery &amp; Setup Time</label>
                                 <span class="time-picker-hint">Crew arrives 15–30 mins early for setup &amp; soundcheck. Timer starts after setup.</span>
                             </div>
 
-                            <div class="time-chips-grid" role="group" aria-label="Select Delivery Time">
-                                <div class="time-group-wrap">
-                                    <span class="time-group-label">Morning</span>
-                                    <div class="time-group-chips">
-                                        <button type="button" class="time-chip" data-time="8:00 AM" aria-pressed="false">8:00 AM</button>
-                                        <button type="button" class="time-chip" data-time="9:00 AM" aria-pressed="false">9:00 AM</button>
-                                        <button type="button" class="time-chip" data-time="10:00 AM" aria-pressed="false">10:00 AM</button>
-                                        <button type="button" class="time-chip" data-time="11:00 AM" aria-pressed="false">11:00 AM</button>
-                                    </div>
+                            <div class="time-slider-card">
+                                <div class="time-slider-top">
+                                    <strong id="time-slider-readout" class="time-slider-readout">2:00 PM</strong>
+                                    <span id="time-period-pill" class="time-period-pill">Afternoon</span>
                                 </div>
 
-                                <div class="time-group-wrap">
-                                    <span class="time-group-label">Afternoon</span>
-                                    <div class="time-group-chips">
-                                        <button type="button" class="time-chip" data-time="12:00 PM" aria-pressed="false">12:00 PM</button>
-                                        <button type="button" class="time-chip" data-time="1:00 PM" aria-pressed="false">1:00 PM</button>
-                                        <button type="button" class="time-chip" data-time="2:00 PM" aria-pressed="false">2:00 PM</button>
-                                        <button type="button" class="time-chip" data-time="3:00 PM" aria-pressed="false">3:00 PM</button>
-                                        <button type="button" class="time-chip" data-time="4:00 PM" aria-pressed="false">4:00 PM</button>
-                                    </div>
+                                <input
+                                    type="range"
+                                    id="delivery-time-slider"
+                                    class="time-range-slider"
+                                    min="8"
+                                    max="19"
+                                    step="0.5"
+                                    value="14"
+                                    aria-label="Select Delivery Time"
+                                >
+
+                                <div class="time-slider-scale" aria-hidden="true">
+                                    <span>8 AM</span>
+                                    <span>12 PM</span>
+                                    <span>4 PM</span>
+                                    <span>7 PM</span>
                                 </div>
 
-                                <div class="time-group-wrap">
-                                    <span class="time-group-label">Evening</span>
-                                    <div class="time-group-chips">
-                                        <button type="button" class="time-chip" data-time="5:00 PM" aria-pressed="false">5:00 PM</button>
-                                        <button type="button" class="time-chip" data-time="6:00 PM" aria-pressed="false">6:00 PM</button>
-                                        <button type="button" class="time-chip" data-time="7:00 PM" aria-pressed="false">7:00 PM</button>
-                                    </div>
+                                <div class="time-preset-row" role="group" aria-label="Quick time presets">
+                                    <button type="button" class="time-preset-btn" data-slider-val="9">Morning &bull; 9:00 AM</button>
+                                    <button type="button" class="time-preset-btn active" data-slider-val="14">Afternoon &bull; 2:00 PM</button>
+                                    <button type="button" class="time-preset-btn" data-slider-val="18">Evening &bull; 6:00 PM</button>
                                 </div>
                             </div>
 
                             <div id="delivery-time-preview" class="delivery-time-preview" style="display:none;"></div>
 
-                            <select id="delivery-time" class="sr-only-select" required tabindex="-1">
-                                <option value="">Pick a time</option>
-                                <option>8:00 AM</option>
-                                <option>9:00 AM</option>
-                                <option>10:00 AM</option>
-                                <option>11:00 AM</option>
-                                <option>12:00 PM</option>
-                                <option>1:00 PM</option>
-                                <option>2:00 PM</option>
-                                <option>3:00 PM</option>
-                                <option>4:00 PM</option>
-                                <option>5:00 PM</option>
-                                <option>6:00 PM</option>
-                                <option>7:00 PM</option>
-                            </select>
+                            <input type="hidden" id="delivery-time" value="2:00 PM" required>
                         </div>
 
                         <div class="wizard-actions-row single-action">
