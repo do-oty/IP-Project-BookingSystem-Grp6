@@ -10873,3 +10873,7 @@ main.packages,
 main.videos {
   padding-bottom: 96px;
 }
+
+.admin-status-badge.status-completed .status-indicator {
+  background: #22c55e;
+}

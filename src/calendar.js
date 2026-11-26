@@ -695,7 +695,7 @@ function updateAdminAnalytics(bookings) {
 
   if (elTotal) elTotal.textContent = counts.all;
   if (elSubTotal) {
-    elSubTotal.textContent = `${counts.pending_deposit} pending • ${counts.deposit_verified} verified • ${counts.completed} completed`;
+    elSubTotal.textContent = `${counts.pending_deposit} pending • ${counts.deposit_verified} verified • ${counts.out_for_delivery} in transit • ${counts.completed} completed`;
   }
   if (elUpcoming) elUpcoming.textContent = upcoming.length;
   if (elSubUpcoming) {
