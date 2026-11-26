@@ -131,19 +131,45 @@
                         </div>
 
                         <div class="form-group" style="margin-top: 20px;">
-                            <label for="delivery-time">Delivery Time</label>
-                            <div class="time-chips-grid" role="group" aria-label="Select Delivery Time">
-                                <button type="button" class="time-chip" data-time="8:00 AM" aria-pressed="false">8:00 AM</button>
-                                <button type="button" class="time-chip" data-time="9:00 AM" aria-pressed="false">9:00 AM</button>
-                                <button type="button" class="time-chip" data-time="10:00 AM" aria-pressed="false">10:00 AM</button>
-                                <button type="button" class="time-chip" data-time="11:00 AM" aria-pressed="false">11:00 AM</button>
-                                <button type="button" class="time-chip" data-time="12:00 PM" aria-pressed="false">12:00 PM</button>
-                                <button type="button" class="time-chip" data-time="1:00 PM" aria-pressed="false">1:00 PM</button>
-                                <button type="button" class="time-chip" data-time="2:00 PM" aria-pressed="false">2:00 PM</button>
-                                <button type="button" class="time-chip" data-time="3:00 PM" aria-pressed="false">3:00 PM</button>
-                                <button type="button" class="time-chip" data-time="4:00 PM" aria-pressed="false">4:00 PM</button>
-                                <button type="button" class="time-chip" data-time="5:00 PM" aria-pressed="false">5:00 PM</button>
+                            <div class="time-picker-head">
+                                <label for="delivery-time">Preferred Delivery &amp; Setup Time</label>
+                                <span class="time-picker-hint">Crew arrives 15–30 mins early for setup &amp; soundcheck. Timer starts after setup.</span>
                             </div>
+
+                            <div class="time-chips-grid" role="group" aria-label="Select Delivery Time">
+                                <div class="time-group-wrap">
+                                    <span class="time-group-label">Morning</span>
+                                    <div class="time-group-chips">
+                                        <button type="button" class="time-chip" data-time="8:00 AM" aria-pressed="false">8:00 AM</button>
+                                        <button type="button" class="time-chip" data-time="9:00 AM" aria-pressed="false">9:00 AM</button>
+                                        <button type="button" class="time-chip" data-time="10:00 AM" aria-pressed="false">10:00 AM</button>
+                                        <button type="button" class="time-chip" data-time="11:00 AM" aria-pressed="false">11:00 AM</button>
+                                    </div>
+                                </div>
+
+                                <div class="time-group-wrap">
+                                    <span class="time-group-label">Afternoon</span>
+                                    <div class="time-group-chips">
+                                        <button type="button" class="time-chip" data-time="12:00 PM" aria-pressed="false">12:00 PM</button>
+                                        <button type="button" class="time-chip" data-time="1:00 PM" aria-pressed="false">1:00 PM</button>
+                                        <button type="button" class="time-chip" data-time="2:00 PM" aria-pressed="false">2:00 PM</button>
+                                        <button type="button" class="time-chip" data-time="3:00 PM" aria-pressed="false">3:00 PM</button>
+                                        <button type="button" class="time-chip" data-time="4:00 PM" aria-pressed="false">4:00 PM</button>
+                                    </div>
+                                </div>
+
+                                <div class="time-group-wrap">
+                                    <span class="time-group-label">Evening</span>
+                                    <div class="time-group-chips">
+                                        <button type="button" class="time-chip" data-time="5:00 PM" aria-pressed="false">5:00 PM</button>
+                                        <button type="button" class="time-chip" data-time="6:00 PM" aria-pressed="false">6:00 PM</button>
+                                        <button type="button" class="time-chip" data-time="7:00 PM" aria-pressed="false">7:00 PM</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div id="delivery-time-preview" class="delivery-time-preview" style="display:none;"></div>
+
                             <select id="delivery-time" class="sr-only-select" required tabindex="-1">
                                 <option value="">Pick a time</option>
                                 <option>8:00 AM</option>
@@ -156,6 +182,8 @@
                                 <option>3:00 PM</option>
                                 <option>4:00 PM</option>
                                 <option>5:00 PM</option>
+                                <option>6:00 PM</option>
+                                <option>7:00 PM</option>
                             </select>
                         </div>
 

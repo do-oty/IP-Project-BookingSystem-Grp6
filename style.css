@@ -10877,3 +10877,94 @@ main.videos {
 .admin-status-badge.status-completed .status-indicator {
   background: #22c55e;
 }
+
+
+/* ===================================================
+   INTUITIVE GROUPED DELIVERY TIME PICKER
+   =================================================== */
+.time-picker-head {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-bottom: 8px;
+}
+
+.time-picker-hint {
+  font-size: 0.79rem;
+  color: rgba(255, 255, 255, 0.58);
+  line-height: 1.4;
+}
+
+.wizard-step-pane .time-chips-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.time-group-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.time-group-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.52);
+}
+
+.time-group-chips {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 8px;
+}
+
+.delivery-time-preview {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 12px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  background: rgba(255, 107, 0, 0.08);
+  border: 1px solid rgba(255, 107, 0, 0.28);
+}
+
+.delivery-preview-col {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.delivery-preview-col small {
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.delivery-preview-col strong {
+  font-size: 0.84rem;
+  color: #fff;
+}
+
+.delivery-preview-divider {
+  width: 1px;
+  height: 28px;
+  background: rgba(255, 255, 255, 0.14);
+  flex-shrink: 0;
+}
+
+@media (max-width: 560px) {
+  .delivery-time-preview {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .delivery-preview-divider {
+    width: 100%;
+    height: 1px;
+  }
+}
